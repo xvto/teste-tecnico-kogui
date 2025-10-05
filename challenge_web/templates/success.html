@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sucesso - Challenge Lead Form</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <img src="{% static 'logo.svg' %}" alt="Logo" class="logo">
+        <h1>Sucesso!</h1>
+        <div class="success-message">
+            Seu cadastro foi realizado com sucesso!
+        </div>
+        <p style="text-align: center;">
+            <a href="{% url 'lead_form' %}">Voltar ao formulário</a>
+        </p>
+    </div>
+</body>
+</html>

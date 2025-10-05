@@ -1,0 +1,52 @@
+services:
+  challenge_db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: challenge
+      POSTGRES_USER: challenge_user
+      POSTGRES_PASSWORD: challenge_pass
+    volumes:
+      - challenge_db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U challenge_user -d challenge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  challenge_web:
+    build: ./challenge_web
+    command: bash -c "sleep 10 && python manage.py makemigrations && python manage.py migrate && python manage.py collectstatic --noinput && gunicorn challenge.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - ./challenge_web:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=challenge.settings
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - POSTGRES_DB=challenge
+      - POSTGRES_USER=challenge_user
+      - POSTGRES_PASSWORD=challenge_pass
+      - POSTGRES_HOST=challenge_db
+      - POSTGRES_PORT=5432
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      challenge_db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+ 
+  challenge_n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=false
+      - N8N_HOST=challenge_n8n
+      - N8N_PORT=5678
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+ 
+volumes:
+  challenge_db_data:
+  n8n_data:
